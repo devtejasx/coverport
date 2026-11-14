@@ -1,8 +1,9 @@
 name: E2E Tests
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, diag/e2e-kind-load]
     paths:
       - 'cli/**'
       - 'instrumentation/**'

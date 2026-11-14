@@ -1,0 +1,62 @@
+name: Diag kind load
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [diag/e2e-kind-load]
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    name: ${{ matrix.os }} / ${{ matrix.method }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+        method: [docker-image, save-platform-archive, crictl-pull]
+    steps:
+      - name: Docker info
+        run: |
+          docker version
+          docker info 2>/dev/null | grep -iE 'storage driver|driver-type|containerd|snapshotter' || true
+
+      - name: Create Kind cluster
+        uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1
+        with:
+          cluster_name: diag
+
+      - name: Inspect docker save archive (go fixture)
+        run: |
+          img=quay.io/konflux-ci/konflux-devprod/coverport-testapp-go:latest
+          docker pull "$img"
+          docker save -o /tmp/go.tar "$img"
+          mkdir -p /tmp/go && tar -xf /tmp/go.tar -C /tmp/go
+          echo "--- index.json"; cat /tmp/go/index.json; echo
+          echo "--- blobs"; ls -la /tmp/go/blobs/sha256 | head -40
+          cfg=3d17c0dfe49fab440866947eb28005d264511acc05d8b37d01816d5984f55184
+          if [ -f /tmp/go/blobs/sha256/$cfg ]; then echo "config blob PRESENT"; else echo "config blob MISSING"; fi
+
+      - name: Load fixtures (${{ matrix.method }})
+        run: |
+          node=diag-control-plane
+          for lang in go nodejs rust python; do
+            img=quay.io/konflux-ci/konflux-devprod/coverport-testapp-${lang}:latest
+            case "${{ matrix.method }}" in
+              docker-image)
+                docker pull "$img"
+                kind load docker-image "$img" --name diag
+                ;;
+              save-platform-archive)
+                docker pull --platform linux/amd64 "$img"
+                docker save --platform linux/amd64 -o "/tmp/${lang}.tar" "$img"
+                kind load image-archive "/tmp/${lang}.tar" --name diag
+                ;;
+              crictl-pull)
+                docker exec "$node" crictl pull "$img"
+                ;;
+            esac
+          done
+          docker exec "$node" crictl images | grep coverport-testapp

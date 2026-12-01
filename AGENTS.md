@@ -35,7 +35,8 @@ cd test/e2e && COVERPORT_BIN=../../cli/coverport go test -v -timeout 25m ./...
 ## Don't
 
 - Don't add external dependencies to instrumentation servers (keep them copy-paste embeddable)
-- Don't modify `.tekton/` YAML without understanding Konflux PaC conventions
+- Don't commit `.tekton/` PipelineRuns — Konflux build pipelines are provisioned by the
+  platform; in-repo copies would run a second, stale build
 - Don't change `.golangci.yml` without running `golangci-lint run ./...` locally first
 - Don't add `go.work` files (components have separate modules intentionally)
 

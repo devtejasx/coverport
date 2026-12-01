@@ -102,8 +102,9 @@ cd cli && make docker-build
 - **Port 53700**: Chosen as a high, unlikely-to-conflict port; hardcoded across all languages.
 - **OCI artifacts for coverage**: Coverage data is pushed to container registries (not stored in
   git or ephemeral CI storage) so it persists and is addressable.
-- **Konflux PaC**: Tekton pipelines in `.tekton/` are managed by Konflux Pipeline-as-Code;
-  changes trigger automated rebuilds via push/PR events.
+- **Konflux PaC**: Build pipelines are provisioned by the Konflux build platform from the
+  component definition; they are not committed under `.tekton/`. Pushes and merge requests
+  on the mirror's `internal` branch trigger rebuilds.
 - **OIDC for Codecov**: No tokens stored in repo; CI uses OpenID Connect for upload auth.
 
 ## Pitfalls
@@ -118,6 +119,7 @@ cd cli && make docker-build
 - E2E fixture images are `:latest` and rebuilt manually — if instrumentation or
   fixture app code changes, rebuild/push per `test/fixtures/README.md` or Kind
   will still run against stale Quay images.
-- Tekton PipelineRuns reference specific Konflux catalog tasks that may change versions
-  upstream without notice.
+- Konflux build pipelines are provisioned by the platform, so there is nothing to edit in
+  this repository when a catalog task version changes. Do not commit `.tekton/` PipelineRuns:
+  in-repo copies would run a second, stale build.
 - Root `.gitignore` covers Go, Rust, Python, Node, and IDE artifacts.

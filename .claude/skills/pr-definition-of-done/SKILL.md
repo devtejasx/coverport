@@ -26,13 +26,14 @@ description: >-
 | Instrumentation Tests (Go matrix) | All PRs | Yes |
 | Lint (golangci-lint + go build) | All PRs | Yes |
 | AGENTS.md line limit | All PRs | Yes |
-| Konflux build (coverport-cli) | PRs touching `cli/**` | Yes |
+| Konflux build (coverport-cli) | Mirror `internal` branch only | Not a GitHub check |
 | Codecov coverage | All PRs | Informational |
 
 ## CI Quirks
 
-- **Konflux Tekton build** only triggers when files under `cli/` change (path filter in
-  `.tekton/coverport-cli-pull-request.yaml`). Changes outside `cli/` won't get a container build.
+- **Konflux Tekton build** is provisioned by the build platform and runs on the mirror's
+  `internal` branch (pushes and merge requests). It does not run on GitHub pull requests, so a
+  GitHub PR does not produce a container build; check the GitLab merge request instead.
 - **Codecov** uses OIDC — no token needed, but `id-token: write` permission must be present.
 - **golangci-lint** runs in CI via `golangci-lint-action@v9` with v2.12, using per-module `.golangci.yml` configs.
 - **PR images expire after 5 days** — built with tag `on-pr-{revision}` in RedHat user workloads.

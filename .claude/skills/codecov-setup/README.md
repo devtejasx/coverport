@@ -62,7 +62,7 @@ The following skills must be installed alongside `codecov-setup`:
 
 - `codecov-config/CONFIG.md` — Codecov instance URL routing table
 - `codecov-onboarding/SKILL.md` — CI job templates (Option A and Option C)
-- `add-codecov-yml/skill.md` — `.codecov.yml` template and PR/MR creation steps
+- `add-codecov-yml/SKILL.md` — `.codecov.yml` template and PR/MR creation steps
 
 ---
 
@@ -85,29 +85,29 @@ curl -o ~/.claude/skills/codecov-config/CONFIG.md \
 curl -o ~/.claude/skills/codecov-onboarding/SKILL.md \
   https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/codecov-onboarding/SKILL.md
 
-curl -o ~/.claude/skills/add-codecov-yml/skill.md \
-  https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/add-codecov-yml/skill.md
+curl -o ~/.claude/skills/add-codecov-yml/SKILL.md \
+  https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/add-codecov-yml/SKILL.md
 ```
 
 ### Cursor
 
 ```bash
-mkdir -p ~/.cursor/skills-cursor/codecov-setup
+mkdir -p ~/.cursor/skills/codecov-setup
 
-curl -o ~/.cursor/skills-cursor/codecov-setup/SKILL.md \
+curl -o ~/.cursor/skills/codecov-setup/SKILL.md \
   https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/codecov-setup/SKILL.md
 
 # Also install dependent skills if not already present:
-mkdir -p ~/.cursor/skills-cursor/{codecov-config,codecov-onboarding,add-codecov-yml}
+mkdir -p ~/.cursor/skills/{codecov-config,codecov-onboarding,add-codecov-yml}
 
-curl -o ~/.cursor/skills-cursor/codecov-config/CONFIG.md \
+curl -o ~/.cursor/skills/codecov-config/CONFIG.md \
   https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/codecov-config/CONFIG.md
 
-curl -o ~/.cursor/skills-cursor/codecov-onboarding/SKILL.md \
+curl -o ~/.cursor/skills/codecov-onboarding/SKILL.md \
   https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/codecov-onboarding/SKILL.md
 
-curl -o ~/.cursor/skills-cursor/add-codecov-yml/skill.md \
-  https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/add-codecov-yml/skill.md
+curl -o ~/.cursor/skills/add-codecov-yml/SKILL.md \
+  https://raw.githubusercontent.com/konflux-ci/coverport/main/.claude/skills/add-codecov-yml/SKILL.md
 ```
 
 ---

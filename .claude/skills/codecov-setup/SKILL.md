@@ -26,7 +26,7 @@ Before executing any steps, read these files in order:
 1. `codecov-config/CONFIG.md` — platform detection and Codecov instance URL routing
 2. `codecov-onboarding/SKILL.md` — GitLab CI job template (Option C) and GitHub Actions
    step template (Option A); read at runtime, do not copy here
-3. `add-codecov-yml/skill.md` — `.codecov.yml` template, compliance rules, and
+3. `add-codecov-yml/SKILL.md` — `.codecov.yml` template, compliance rules, and
    platform-specific PR (GitHub via `gh`) and MR (GitLab via `curl`) creation steps
 
 These paths are relative to the skills directory (`.claude/skills/` or `.cursor/skills/`).
@@ -304,7 +304,7 @@ No push in either case. In bulk mode, dispatch one subagent per repo using Bulk 
     - GitLab: append the modified job block to `.gitlab-ci.yml`
     - GitHub: add the modified upload step to the workflow file that contains the test
       command from step 5 — do not create a new workflow file
-12. **Handle `.codecov.yml`** using the template from `add-codecov-yml/skill.md`:
+12. **Handle `.codecov.yml`** using the template from `add-codecov-yml/SKILL.md`:
     - Absent → generate from template, write to repo root
     - Present and compliant → skip
     - Present but non-compliant → fix in-place
@@ -332,7 +332,7 @@ In bulk mode, dispatch one subagent per repo using Bulk Dispatch.
 1. **Resolve credentials** using the Token Discovery logic from `coverage-audit/SKILL.md`
    for the platform of the repo being pushed. Never run `git credential fill` or
    `glab auth` as shell commands — use the Python subprocess approach.
-2. **Push and open MR/PR** following `add-codecov-yml/skill.md § 4`:
+2. **Push and open MR/PR** following `add-codecov-yml/SKILL.md § 4`:
    ```bash
    git -C <local_path> push -u origin <branch>
    ```

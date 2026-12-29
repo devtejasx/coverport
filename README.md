@@ -22,7 +22,7 @@ See [cli/QUICKSTART.md](cli/QUICKSTART.md) for full details.
 cd cli && make build && make test
 ```
 
-Requires Go 1.24+. See [cli/README.md](cli/README.md) for all commands and [cli/ARCHITECTURE.md](cli/ARCHITECTURE.md) for design details.
+Requires Go 1.27+. See [cli/README.md](cli/README.md) for all commands and [cli/ARCHITECTURE.md](cli/ARCHITECTURE.md) for design details.
 
 ## Contributing
 

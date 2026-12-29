@@ -8,10 +8,10 @@ results as OCI artifacts.
 
 ## Stack
 
-- **CLI**: Go 1.24, Cobra, client-go (k8s), oras-go (OCI)
+- **CLI**: Go 1.27, Cobra, client-go (k8s), oras-go (OCI)
 - **Instrumentation**: Go 1.21+ (stdlib), Python 3 (coverage.py), Node.js (V8 inspector)
 - **CI**: GitHub Actions (unit tests/lint + Kind e2e), Konflux Tekton (container builds)
-- **Container base**: UBI9 minimal + Go 1.24, oras 1.2.0, cosign 2.4.1
+- **Container base**: UBI9 minimal + Go 1.27, oras 1.2.0, cosign 2.4.1
 - **Coverage**: Codecov (OIDC upload)
 
 ## Code Layout
@@ -102,13 +102,14 @@ cd cli && make docker-build
 - **Port 53700**: Chosen as a high, unlikely-to-conflict port; hardcoded across all languages.
 - **OCI artifacts for coverage**: Coverage data is pushed to container registries (not stored in
   git or ephemeral CI storage) so it persists and is addressable.
-- **Konflux PaC**: Tekton pipelines in `.tekton/` are managed by Konflux Pipeline-as-Code;
-  changes trigger automated rebuilds via push/PR events.
+- **Konflux PaC**: Build pipelines are provisioned by the Konflux build platform from the
+  component definition; they are not committed under `.tekton/`. Pushes and merge requests
+  on the mirror's `internal` branch trigger rebuilds.
 - **OIDC for Codecov**: No tokens stored in repo; CI uses OpenID Connect for upload auth.
 
 ## Pitfalls
 
-- `golangci-lint` runs in CI via `golangci-lint-action@v9` (v2.12). Both `cli/` and
+- `golangci-lint` runs in CI via `golangci-lint-action@v9` (v2.16.0). Both `cli/` and
   `instrumentation/go/` have `.golangci.yml` configs.
 - `QUICKSTART.md` references `URL_COLLECTION.md` and `MANIFEST_WORKFLOW.md` which don't exist
   in the repo — these are aspirational docs.
@@ -118,6 +119,7 @@ cd cli && make docker-build
 - E2E fixture images are `:latest` and rebuilt manually — if instrumentation or
   fixture app code changes, rebuild/push per `test/fixtures/README.md` or Kind
   will still run against stale Quay images.
-- Tekton PipelineRuns reference specific Konflux catalog tasks that may change versions
-  upstream without notice.
+- Konflux build pipelines are provisioned by the platform, so there is nothing to edit in
+  this repository when a catalog task version changes. Do not commit `.tekton/` PipelineRuns:
+  in-repo copies would run a second, stale build.
 - Root `.gitignore` covers Go, Rust, Python, Node, and IDE artifacts.

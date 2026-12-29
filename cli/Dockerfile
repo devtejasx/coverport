@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/go-toolset:9.8-1791479310 AS builder
+FROM registry.access.redhat.com/ubi9/go-toolset:1.27.4 AS builder
 
 WORKDIR /workspace
 
@@ -31,10 +31,10 @@ RUN microdnf install -y \
     && microdnf clean all
 
 # Install Go toolchain (needed for coverage processing)
-# Download Go 1.24 to match the builder stage
-RUN curl -LO https://go.dev/dl/go1.24.0.linux-amd64.tar.gz && \
-    tar -C /usr/local -xzf go1.24.0.linux-amd64.tar.gz && \
-    rm go1.24.0.linux-amd64.tar.gz
+# Download Go 1.27.4 to match the builder stage
+RUN curl -LO https://go.dev/dl/go1.27.4.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.27.4.linux-amd64.tar.gz && \
+    rm go1.27.4.linux-amd64.tar.gz
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 # Install oras CLI (for OCI artifact operations)

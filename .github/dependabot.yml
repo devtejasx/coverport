@@ -5,6 +5,16 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # The k8s modules must move together; ungrouped, Dependabot opens one PR
+      # per module and the individual PRs leave the module versions inconsistent.
+      kubernetes:
+        patterns:
+          - "k8s.io/*"
+          - "sigs.k8s.io/*"
+      golang-x:
+        patterns:
+          - "golang.org/x/*"
 
   - package-ecosystem: gomod
     directory: /instrumentation/go
@@ -17,3 +27,32 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # Minor/patch action bumps are routine; major bumps stay separate.
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  # Replaces what MintMaker covered outside Go and GitHub Actions. Test fixtures
+  # are excluded on purpose: their images are built and pushed manually, so a
+  # manifest bump there would not change what the e2e job actually runs.
+  - package-ecosystem: cargo
+    directory: /instrumentation/rust
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker
+    directory: /cli
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    ignore:
+      # The Go toolchain must move together with go.mod and the runtime tarball
+      # in cli/Dockerfile. Dependabot only sees the FROM tag, so a standalone
+      # bump would leave the runtime download behind; update both pins in one
+      # coordinated change instead.
+      - dependency-name: "registry.access.redhat.com/ubi9/go-toolset"
